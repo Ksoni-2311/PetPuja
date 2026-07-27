@@ -9,7 +9,6 @@ export const addToCart = async (req, res) => {
         const { foodId, quantity = 1 } = req.body;
         console.log("addtocart called");
         
-        // Find food
         const food = await foodModel.findById(foodId).populate("restaurant");
 
         if (!food) {
@@ -19,10 +18,8 @@ export const addToCart = async (req, res) => {
             });
         }
 
-        // Find user's cart
         let cart = await cartModel.findOne({ user: userId });
 
-        // Create new cart if it doesn't exist
         if (!cart) {
             cart = await cartModel.create({
                 user: userId,
@@ -46,7 +43,6 @@ export const addToCart = async (req, res) => {
             });
         }
 
-        // Check restaurant
         if (cart.restaurant.toString() !== food.restaurant._id.toString()) {
             return res.status(400).json({
                 success: false,
@@ -54,7 +50,6 @@ export const addToCart = async (req, res) => {
             });
         }
 
-        // Check if food already exists in cart
         const existingItem = cart.items.find(
             (item) => item.food.toString() === foodId
         );
@@ -71,10 +66,8 @@ export const addToCart = async (req, res) => {
             });
         }
 
-        // Recalculate subtotal
         cart.subtotal = calculateSubtotal(cart.items);
 
-        // Save cart
         await cart.save();
 
         return res.status(200).json({
@@ -92,7 +85,6 @@ export const addToCart = async (req, res) => {
 export const getCart = async (req, res) => {
     try {
 
-        // find cart
         const userId = req.user._id;
         const cart = await cartModel.findOne({ user: userId });
         if (!cart) {
@@ -101,9 +93,7 @@ export const getCart = async (req, res) => {
                 message: "Cart is empty"
             })
         }
-        // populate food if required
 
-        // return cart
         return res.status(200).json({
             status: "success",
             cart
@@ -179,7 +169,6 @@ export const removeCartItem = async (req, res) => {
     const userId = req.user._id;
     const { foodId } = req.params;
 
-    // Find cart
     const cart = await cartModel.findOne({ user: userId });
 
     if (!cart) {
@@ -189,7 +178,6 @@ export const removeCartItem = async (req, res) => {
       });
     }
 
-    // Check if item exists
     const itemExists = cart.items.some(
       (item) => item.food.toString() === foodId
     );
@@ -201,12 +189,10 @@ export const removeCartItem = async (req, res) => {
       });
     }
 
-    // Remove item
     cart.items = cart.items.filter(
       (item) => item.food.toString() !== foodId
     );
 
-    // If cart becomes empty, delete it
     if (cart.items.length === 0) {
       await cart.deleteOne();
 
@@ -216,13 +202,10 @@ export const removeCartItem = async (req, res) => {
       });
     }
 
-    // Recalculate subtotal
     cart.subtotal = calculateSubtotal(cart.items);
 
-    // Save cart
     await cart.save();
 
-    // Return updated cart
     return res.status(200).json({
       success: true,
       message: "Item removed successfully",
@@ -238,7 +221,6 @@ export const removeCartItem = async (req, res) => {
 export const clearCart = async (req, res) => {
     try {
 
-        // find cart
         const userId = req.user._id;
         const cart = await cartModel.findOneAndDelete({ user: userId });
 

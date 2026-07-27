@@ -155,7 +155,8 @@ export const updateFood = async (req, res) => {
         "restaurants/food"
       );
 
-      food.image = result.secure_url; // or result if your helper returns only the URL
+      food.image = result.secure_url; 
+      
     }
 
     if (name !== undefined) food.name = name;

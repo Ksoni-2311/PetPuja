@@ -25,8 +25,6 @@ const createRestaurant = async (req, res) => {
         const {
             name,
             description,
-            // logo,
-            // banner,
             cuisine,
             address,
             deliveryTime,
@@ -97,7 +95,7 @@ const createRestaurant = async (req, res) => {
 };
 const getRestaurantById = async (req, res) => {
     try {
-        // we need to give full details of the restaurant when someone ask for this
+        // Doubt: we need to give full details of the restaurant when someone ask for this
         const id = req.params.id;
         const data = await restaurantModel.findById(id);
         if (!data) return res.status(404).json("No restaurant found")

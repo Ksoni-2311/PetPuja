@@ -23,7 +23,6 @@ export const signupAuth = async (req, res) => {
       message: "User already exists"
     });
 
-    // 2. Hash password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -39,7 +38,6 @@ export const signupAuth = async (req, res) => {
     }
     console.log(newUser);
     const user = await userModel.create(newUser)
-    // 4. Generate JWT
     if (!user) return res.status(400).json("Try again later")
     generateToken(res, user);
 
@@ -66,8 +64,6 @@ export const loginAuth = async (req, res) => {
     const { email, password } = req.body;
     console.log("loginAuth",req.body);
 
-    // Later:
-    // Verify user
     const user = await userModel.findOne({ email }).select("+password");
     if (!user) return res.status(404).json("No user found")
 console.log("user",user);
@@ -86,7 +82,6 @@ console.log("user",user);
         message: "Invalid credentials",
       });
     }
-    // Generate JWT
     console.log("User",user);
     generateToken(res, user);
     console.log("token generated");
@@ -128,8 +123,6 @@ export const logoutAuth = async (req, res) => {
 
 export const currentUser = async (req, res) => {
   try {
-    // req.user will come from auth middleware
-    // const {user}=req.body;
 
 
     return res.status(200).json({

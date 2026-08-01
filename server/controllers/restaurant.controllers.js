@@ -1,4 +1,6 @@
 import restaurantModel from "../model/restaurant.model.js";
+import { deleteCache, getCache, setCache } from "../utils/cache.js";
+import redisClient from "../config/redis.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 export { getRestaurant, createRestaurant, getRestaurantById, deleteRestaurant, updateRestaurant }
@@ -40,10 +42,12 @@ const createRestaurant = async (req, res) => {
         const existingRestaurant = await restaurantModel.findOne({ owner });
 
         if (existingRestaurant) {
+            
             return res.status(400).json({
                 success: false,
                 message: "You already own a restaurant.",
             });
+
         }
 
         let logoUrl = "";
@@ -71,8 +75,8 @@ const createRestaurant = async (req, res) => {
             owner,
             name,
             description,
-            logo:logoUrl,
-            banner:bannerUrl,
+            logo: logoUrl,
+            banner: bannerUrl,
             cuisine,
             address,
             deliveryTime,
@@ -97,8 +101,19 @@ const getRestaurantById = async (req, res) => {
     try {
         // Doubt: we need to give full details of the restaurant when someone ask for this
         const id = req.params.id;
+        // redis caching implementation
+        const cacheKey = `restaurant:${id}`;
+        const cachedRestaurant = await getCache(cacheKey);
+        if (cachedRestaurant) {
+            return res.status(200).json({
+                success: true,
+                source: "Redis",
+                restaurant: cachedRestaurant,
+            });
+        }
         const data = await restaurantModel.findById(id);
         if (!data) return res.status(404).json("No restaurant found")
+        await setCache(cacheKey, data, 3600); // Cache for 1 hour
         return res.json({
             name: data.name,
             logo: data.logo,
@@ -123,6 +138,7 @@ const deleteRestaurant = async (req, res) => {
 
         if (!restaurant)
             return res.json("No restaurants to delete");
+        await deleteCache(`restaurant:${restaurant._id}`)
         return res.status(200).json({
             message: `${restaurant.name} deleted successfully`
         })
@@ -157,6 +173,7 @@ const updateRestaurant = async (req, res) => {
                 runValidators: true,
             }
         );
+        // setCache(`restaurant:id`)
 
         return res.status(200).json({
             success: true,

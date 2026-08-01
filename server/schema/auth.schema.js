@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const signupSchema = z.object({
-    fullName: z
+    body: z.object({
+        fullName: z
         .string()
         .min(3, "Full name must be at least 3 characters")
         .max(20),
@@ -16,9 +17,12 @@ export const signupSchema = z.object({
     phone: z
         .string()
         .regex(/^[0-9]{10}$/, "Phone number must contain exactly 10 digits")
+    })
 })
 
 export const loginSchema = z.object({
-    email: z.string().email().toLowerCase(),
+    body: z.object({
+        email: z.string().email().toLowerCase(),
     password: z.string().min(8)
+    })
 })

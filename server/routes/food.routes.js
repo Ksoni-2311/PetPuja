@@ -10,6 +10,7 @@ import {
 } from "../controllers/food.controllers.js";
 import { validate } from "../middleware/validate.js";
 import { createFoodSchema } from "../schema/food.schema.js";
+import { searchSchema } from "../schema/search.schema.js";
 import upload from "../middleware/upload.middleware.js";
 
 const router = express.Router();
@@ -18,7 +19,8 @@ router.post("/", protect, upload.fields([
     { name: "image", maxCount: 1 }
 ]), validate(createFoodSchema), createFood);
 
-router.get("/", getAllFoods);
+router.get("/",validate(searchSchema),
+  getAllFoods);
 
 router.get("/restaurant/:restaurantId", getRestaurantFoods);
 

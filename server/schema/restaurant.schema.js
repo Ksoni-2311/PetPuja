@@ -1,11 +1,12 @@
 import { z } from "zod";
 
 export const createRestaurantSchema = z.object({
-    name: z
-      .string()
-      .trim()
-      .min(3, "Restaurant name must be at least 3 characters")
-      .max(100, "Restaurant name cannot exceed 100 characters"),
+    body: z.object({
+        name: z
+          .string()
+          .trim()
+          .min(3, "Restaurant name must be at least 3 characters")
+          .max(100, "Restaurant name cannot exceed 100 characters"),
 
     description: z
       .string()
@@ -48,10 +49,12 @@ export const createRestaurantSchema = z.object({
       .number()
       .min(0, "Minimum order cannot be negative")
       .optional(),
+})
 });
 
 export const updateRestaurantSchema = z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    body: z.object({
+        name: z.string().trim().min(3).max(100).optional(),
 
     description: z.string().trim().max(500).optional(),
 
@@ -80,7 +83,7 @@ export const updateRestaurantSchema = z.object({
     minimumOrder: z.number().min(0).optional(),
 
     isOpen: z.boolean().optional(),
-});
+})});
 
 export const restaurantIdSchema = z.object({
   params: z.object({
